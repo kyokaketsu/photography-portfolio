@@ -32,6 +32,21 @@
   viewer.innerHTML = `<figure class="viewer-figure"><div class="viewer-stage"><img class="viewer-image" alt="" decoding="async" /></div><figcaption class="viewer-caption"><span class="viewer-title"></span><span class="viewer-count"></span></figcaption><div class="viewer-note"><p class="viewer-note-title"></p><p class="viewer-note-text"></p></div></figure>`;
   main.prepend(viewer);
   const stage = viewer.querySelector(".viewer-stage");
+  const recovery = document.createElement("p");
+  recovery.className = "viewer-recovery";
+  recovery.setAttribute("role", "status");
+  viewer.prepend(recovery);
+
+  const mobileRecovery = matchMedia("(max-width: 768px)");
+  const layoutRecovery = () => {
+    const scrollTop = viewer.scrollTop;
+    viewer.classList.remove("is-recovery-reflow");
+    if (!recovery.textContent || !mobileRecovery.matches) return;
+    if (recovery.getBoundingClientRect().bottom + 8 > stage.getBoundingClientRect().top) {
+      viewer.classList.add("is-recovery-reflow");
+      viewer.scrollTop = scrollTop;
+    }
+  };
   let image = viewer.querySelector(".viewer-image");
   const titleEl = viewer.querySelector(".viewer-title");
   const countEl = viewer.querySelector(".viewer-count");
@@ -57,7 +72,7 @@
   // 预览（翻页稳定）：先在后台把下一张解码好，再连同编号、页码一起换上；
   // 解码前旧照片和旧编号保持不动，不会出现「编号已变、照片未到」或中间一帧空白
   let renderToken = 0;
-  const render = () => {
+  const render = (recoveryMessage = "") => {
     const list = series[current] || [];
     const item = list[index];
     if (!item) return;
@@ -88,6 +103,19 @@
       noteText.textContent = isOpening ? openingText.text : "";
       viewer.classList.toggle("has-note", isOpening);
       viewer.classList.toggle("is-align-right", item.align === "right");
+
+      recovery.textContent = "";
+      layoutRecovery();
+      if (recoveryMessage) {
+        const showRecovery = () => {
+          if (token !== renderToken) return;
+          recovery.textContent = recoveryMessage;
+          layoutRecovery();
+        };
+        if (next.naturalWidth) showRecovery();
+        else if (!next.complete) next.addEventListener("load", showRecovery, { once: true });
+      }
+
       updateCursor(lastSide);
       // 预览（网址记第几张）：第 1 张仍是 #color，之后写成 #color/3；只替换、不新增返回记录
       // 首页那张（Field / Color 第 1 张）保持不带井号的网址
@@ -154,11 +182,29 @@
 
   root.classList.add("is-viewer");
   // 打开时读 #系列/第几张；编号不存在就从该系列第 1 张开始
-  const [startId, startNo] = location.hash.slice(1).split("/");
-  if (series[startId]) {
+  const parts = location.hash.slice(1).split("/");
+  const [startId, startNo] = parts;
+  let recoveryMessage = "";
+  if (seriesIds.includes(startId) && series[startId]) {
     current = startId;
-    const n = parseInt(startNo, 10);
-    if (n >= 1 && n <= series[startId].length) index = n - 1;
+    if (parts.length > 2 || startNo) {
+      const number = parts.length === 2 && /^[0-9]+$/.test(startNo) ? Number(startNo) : NaN;
+      if (Number.isSafeInteger(number) && number >= 1 && number <= series[startId].length) {
+        index = number - 1;
+      } else {
+        const label = nav.querySelector(`a[href="#${startId}"]`)?.textContent.trim();
+        recoveryMessage = `Photo link unavailable. Start of ${label || startId}.`;
+      }
+    }
   }
-  render();
+  if (recoveryMessage) {
+    let frame = 0;
+    const scheduleRecoveryLayout = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(layoutRecovery);
+    };
+    window.addEventListener("resize", scheduleRecoveryLayout);
+    if (typeof ResizeObserver === "function") new ResizeObserver(scheduleRecoveryLayout).observe(recovery);
+  }
+  render(recoveryMessage);
 })();

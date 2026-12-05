@@ -143,3 +143,42 @@
 @media (min-width: 769px) {
   html.is-viewer .viewer.is-align-right .viewer-stage { display: flex; justify-content: flex-end; width: min(calc(100vw - var(--sidebar-width) - var(--viewer-gap) - var(--frame-right)), calc((100svh - var(--frame) - var(--frame-bottom)) * 1.5)); }
 }
+
+/* A failed photo link keeps its series and explains the fallback beside the photograph. */
+html.is-viewer .viewer-recovery {
+  position: fixed;
+  z-index: 3;
+  left: clamp(24px, 2.4vw, 42px);
+  bottom: calc(var(--frame-bottom, 32px) + 53px);
+  width: calc(var(--sidebar-width, 216px) - 60px);
+  margin: 0;
+  color: #585858;
+  font: 13px/1.38 var(--font-meta, Arial, sans-serif);
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+@media (max-width: 768px) {
+  html.is-viewer .viewer-recovery {
+    inset: 72px 20px auto;
+    width: auto;
+  }
+
+  html.is-viewer .viewer.is-recovery-reflow {
+    display: block;
+    overflow-y: auto;
+    padding-bottom: calc(var(--viewer-bottom-space) + 18px);
+  }
+
+  html.is-viewer .viewer.is-recovery-reflow .viewer-recovery {
+    position: static;
+    margin: 4px 0 12px;
+  }
+
+  html.is-viewer .viewer.is-recovery-reflow .viewer-figure { display: block; }
+
+  html.is-viewer .viewer.is-recovery-reflow.has-note .viewer-note {
+    position: static;
+    margin: 20px 0 0;
+  }
+}
