@@ -172,3 +172,19 @@
 @media (max-width: 768px) {
   html.is-viewer .viewer { padding-bottom: calc(var(--viewer-bottom-space) + 8svh); }
 }
+
+/* If the opening note meets the caption, make the note part of the scrollable page. */
+@media (max-width: 768px) {
+  html.is-viewer .viewer.is-opening-note-flow {
+    display: block;
+    overflow-y: auto;
+    top: calc(68px + env(safe-area-inset-top));
+    padding-top: max(0px, calc(var(--opening-stage-top, 68px) - 68px - env(safe-area-inset-top)));
+    padding-bottom: calc(var(--viewer-bottom-space) + 18px);
+  }
+
+  html.is-viewer .viewer.is-opening-note-flow .viewer-note {
+    position: static;
+    margin-top: 20px;
+  }
+}

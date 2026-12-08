@@ -50,6 +50,21 @@
   let image = viewer.querySelector(".viewer-image");
   const titleEl = viewer.querySelector(".viewer-title");
   const countEl = viewer.querySelector(".viewer-count");
+  const caption = viewer.querySelector(".viewer-caption");
+  const note = viewer.querySelector(".viewer-note");
+  const layoutNotices = () => {
+    const scrollTop = viewer.scrollTop;
+    viewer.classList.remove("is-opening-note-flow");
+    layoutRecovery();
+    if (mobileRecovery.matches && viewer.classList.contains("has-note") &&
+        !viewer.classList.contains("is-recovery-reflow") &&
+        note.getBoundingClientRect().top < caption.getBoundingClientRect().bottom + 20) {
+      const stageTop = stage.getBoundingClientRect().top - viewer.getBoundingClientRect().top;
+      viewer.style.setProperty("--opening-stage-top", stageTop + "px");
+      viewer.classList.add("is-opening-note-flow");
+    }
+    if (scrollTop) viewer.scrollTop = scrollTop;
+  };
   const noteTitle = viewer.querySelector(".viewer-note-title");
   const noteText = viewer.querySelector(".viewer-note-text");
   // 开场文字：取原 About 的标题和第一段，只放在打开网站时的第一张（Field / Color 第 1 张）下面
@@ -93,6 +108,7 @@
     // 网络太慢时最多等 2.5 秒，之后照常换上（浏览器边下边显示）
     Promise.race([decoded, new Promise((done) => setTimeout(done, 2500))]).then(() => {
       if (token !== renderToken) return; // 期间又翻了页，以最新一次为准
+      if (viewer.classList.contains("is-opening-note-flow")) viewer.scrollTop = 0;
       image.replaceWith(next);
       image = next;
       titleEl.textContent = item.title;
@@ -105,12 +121,12 @@
       viewer.classList.toggle("is-align-right", item.align === "right");
 
       recovery.textContent = "";
-      layoutRecovery();
+      layoutNotices();
       if (recoveryMessage) {
         const showRecovery = () => {
           if (token !== renderToken) return;
           recovery.textContent = recoveryMessage;
-          layoutRecovery();
+          layoutNotices();
         };
         if (next.naturalWidth) showRecovery();
         else if (!next.complete) next.addEventListener("load", showRecovery, { once: true });
@@ -197,14 +213,17 @@
       }
     }
   }
-  if (recoveryMessage) {
-    let frame = 0;
-    const scheduleRecoveryLayout = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(layoutRecovery);
-    };
-    window.addEventListener("resize", scheduleRecoveryLayout);
-    if (typeof ResizeObserver === "function") new ResizeObserver(scheduleRecoveryLayout).observe(recovery);
+  let layoutFrame = 0;
+  const scheduleNoticeLayout = () => {
+    cancelAnimationFrame(layoutFrame);
+    layoutFrame = requestAnimationFrame(layoutNotices);
+  };
+  window.addEventListener("resize", scheduleNoticeLayout);
+  if (typeof ResizeObserver === "function") {
+    const noticeObserver = new ResizeObserver(scheduleNoticeLayout);
+    noticeObserver.observe(note);
+    noticeObserver.observe(caption);
+    if (recoveryMessage) noticeObserver.observe(recovery);
   }
   render(recoveryMessage);
 })();
