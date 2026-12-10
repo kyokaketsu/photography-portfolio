@@ -29,7 +29,7 @@
   const viewer = document.createElement("section");
   viewer.className = "viewer";
   viewer.setAttribute("aria-label", "Photograph viewer");
-  viewer.innerHTML = `<figure class="viewer-figure"><div class="viewer-stage"><img class="viewer-image" alt="" decoding="async" /></div><figcaption class="viewer-caption"><span class="viewer-title"></span><span class="viewer-count"></span></figcaption><div class="viewer-note"><p class="viewer-note-title"></p><p class="viewer-note-text"></p></div></figure>`;
+  viewer.innerHTML = `<figure class="viewer-figure"><div class="viewer-stage" tabindex="0" aria-roledescription="carousel" aria-label="Photograph viewer — use left and right arrow keys or click left and right to browse"><img class="viewer-image" alt="" decoding="async" /></div><figcaption class="viewer-caption"><span class="viewer-title"></span><span class="viewer-count"></span></figcaption><div class="viewer-note"><p class="viewer-note-title"></p><p class="viewer-note-text"></p></div></figure>`;
   main.prepend(viewer);
   const stage = viewer.querySelector(".viewer-stage");
   const recovery = document.createElement("p");
@@ -82,6 +82,10 @@
 
   let current = "field-color";
   let index = 0;
+  let hasRendered = false;
+  let lastAspect = 0;
+  let activeTransition = null;
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
   const preload = (item) => { if (!item) return; const i = new Image(); i.sizes = "100vw"; i.srcset = item.srcset; i.src = item.src; };
   // 预览（翻页稳定）：先在后台把下一张解码好，再连同编号、页码一起换上；
@@ -108,35 +112,62 @@
     // 网络太慢时最多等 2.5 秒，之后照常换上（浏览器边下边显示）
     Promise.race([decoded, new Promise((done) => setTimeout(done, 2500))]).then(() => {
       if (token !== renderToken) return; // 期间又翻了页，以最新一次为准
-      if (viewer.classList.contains("is-opening-note-flow")) viewer.scrollTop = 0;
-      image.replaceWith(next);
-      image = next;
-      titleEl.textContent = item.title;
-      countEl.textContent = `${shownIndex + 1} / ${list.length}`;
-      // 开场文字只在 Field / Color 第 1 张出现（手机端显示，桌面端隐藏）
-      const isOpening = shownSeries === "field-color" && shownIndex === 0;
-      noteTitle.textContent = isOpening ? openingText.title : "";
-      noteText.textContent = isOpening ? openingText.text : "";
-      viewer.classList.toggle("has-note", isOpening);
-      viewer.classList.toggle("is-align-right", item.align === "right");
+      const wasAlignRight = viewer.classList.contains("is-align-right");
+      const isAlignRight = item.align === "right";
+      const nextAspect = Number(item.width) && Number(item.height) ? Number(item.width) / Number(item.height) : 0;
+      const canTransition =
+        hasRendered &&
+        typeof document.startViewTransition === "function" &&
+        !reducedMotion.matches &&
+        !viewer.classList.contains("is-opening-note-flow") &&
+        !viewer.classList.contains("is-recovery-reflow") &&
+        wasAlignRight === isAlignRight &&
+        (!mobileRecovery.matches || (lastAspect > 0 && nextAspect > 0 && Math.abs(lastAspect - nextAspect) < 0.08));
 
-      recovery.textContent = "";
-      layoutNotices();
-      if (recoveryMessage) {
-        const showRecovery = () => {
-          if (token !== renderToken) return;
-          recovery.textContent = recoveryMessage;
-          layoutNotices();
-        };
-        if (next.naturalWidth) showRecovery();
-        else if (!next.complete) next.addEventListener("load", showRecovery, { once: true });
+      const commit = () => {
+        if (viewer.classList.contains("is-opening-note-flow")) viewer.scrollTop = 0;
+        image.replaceWith(next);
+        image = next;
+        titleEl.textContent = item.title;
+        countEl.textContent = `${shownIndex + 1} / ${list.length}`;
+        // 开场文字只在 Field / Color 第 1 张出现（手机端显示，桌面端隐藏）
+        const isOpening = shownSeries === "field-color" && shownIndex === 0;
+        noteTitle.textContent = isOpening ? openingText.title : "";
+        noteText.textContent = isOpening ? openingText.text : "";
+        viewer.classList.toggle("has-note", isOpening);
+        viewer.classList.toggle("is-align-right", isAlignRight);
+
+        recovery.textContent = "";
+        layoutNotices();
+        if (recoveryMessage) {
+          const showRecovery = () => {
+            if (token !== renderToken) return;
+            recovery.textContent = recoveryMessage;
+            layoutNotices();
+          };
+          if (next.naturalWidth) showRecovery();
+          else if (!next.complete) next.addEventListener("load", showRecovery, { once: true });
+        }
+
+        updateCursor(lastSide);
+        // 预览（网址记第几张）：第 1 张仍是 #color，之后写成 #color/3；只替换、不新增返回记录
+        // 首页那张（Field / Color 第 1 张）保持不带井号的网址
+        const hash = shownSeries === "field-color" && !shownIndex ? "" : `#${shownSeries}${shownIndex ? "/" + (shownIndex + 1) : ""}`;
+        history.replaceState(null, "", hash || location.pathname + location.search);
+      };
+
+      hasRendered = true;
+      lastAspect = nextAspect;
+      if (canTransition) {
+        try {
+          activeTransition?.skipTransition?.();
+          activeTransition = document.startViewTransition(commit);
+        } catch {
+          commit();
+        }
+      } else {
+        commit();
       }
-
-      updateCursor(lastSide);
-      // 预览（网址记第几张）：第 1 张仍是 #color，之后写成 #color/3；只替换、不新增返回记录
-      // 首页那张（Field / Color 第 1 张）保持不带井号的网址
-      const hash = shownSeries === "field-color" && !shownIndex ? "" : `#${shownSeries}${shownIndex ? "/" + (shownIndex + 1) : ""}`;
-      history.replaceState(null, "", hash || location.pathname + location.search);
     });
     // 预加载前后各一张，再多备一张下一张（连点时少等）
     preload(list[index + 1]);
@@ -192,8 +223,10 @@
 
   document.addEventListener("keydown", (e) => {
     if (!root.classList.contains("is-viewer")) return;
-    if (e.key === "ArrowRight") go(1);
-    if (e.key === "ArrowLeft") go(-1);
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "")) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
   });
 
   root.classList.add("is-viewer");

@@ -141,7 +141,28 @@
 
 /* 个别照片靠右（index.html 里 data-align="right"）：右边缘对齐横幅照片的右边缘。横幅照片在很宽的屏幕上会被高度限制，所以取「最大宽度」和「最大高度 × 3:2」中较小的一个。只在电脑上生效。 */
 @media (min-width: 769px) {
-  html.is-viewer .viewer.is-align-right .viewer-stage { display: flex; justify-content: flex-end; width: min(calc(100vw - var(--sidebar-width) - var(--viewer-gap) - var(--frame-right)), calc((100svh - var(--frame) - var(--frame-bottom)) * 1.5)); }
+  html.is-viewer .viewer-stage { min-height: calc(100svh - var(--frame) - var(--frame-bottom)); }
+  html.is-viewer .viewer.is-align-right .viewer-stage { display: flex; justify-content: flex-end; align-items: flex-start; width: min(calc(100vw - var(--sidebar-width) - var(--viewer-gap) - var(--frame-right)), calc((100svh - var(--frame) - var(--frame-bottom)) * 1.5)); }
+}
+
+/* 舞台键盘聚焦静默样式与渐进式原生底片微溶叠（仅锁定照片舞台，侧栏与编号保持静止） */
+html.is-viewer .viewer-stage:focus:not(:focus-visible) { outline: none; }
+html.is-viewer .viewer-stage:focus-visible {
+  outline: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  outline-offset: 6px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.is-viewer .viewer-stage { view-transition-name: viewer-plate; }
+  ::view-transition-group(root),
+  ::view-transition-group(viewer-plate) { animation-duration: 0ms; }
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation: none; }
+  ::view-transition-old(viewer-plate),
+  ::view-transition-new(viewer-plate) {
+    animation-duration: 140ms;
+    animation-timing-function: ease-out;
+  }
 }
 
 /* A failed photo link keeps its series and explains the fallback beside the photograph. */
