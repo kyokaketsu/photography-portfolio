@@ -204,6 +204,13 @@
   };
   stage.addEventListener("mousemove", (e) => { lastSide = sideOf(e); updateCursor(lastSide); });
   stage.addEventListener("click", (e) => go(sideOf(e) === "prev" ? -1 : 1));
+  // 翻页过渡（约 140ms）期间浏览器把点击交给 <html>，按位置补回，连点不丢
+  document.addEventListener("click", (e) => {
+    if (e.target !== root || !root.classList.contains("is-viewer")) return;
+    const r = stage.getBoundingClientRect();
+    if (!r.width || e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+    go(sideOf(e) === "prev" ? -1 : 1);
+  });
 
   // 目录点击切换系列（不再滚动页面）
   document.addEventListener("click", (e) => {
