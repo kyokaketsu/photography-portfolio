@@ -1,5 +1,5 @@
 /* 手机端（768px 以下）：外观与桌面统一（白底、Helvetica Neue / Arial 全大写），单张浏览。 */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-width: 1100px) and (orientation: portrait) and (pointer: coarse), (max-width: 932px) and (max-height: 520px) and (pointer: coarse) {
   :root {
     --paper: #ffffff;
     --ink: #1f1f1f;
@@ -57,7 +57,7 @@
 }
 
 /* 第二轮：收紧系列之间的空白，去掉分隔线，顶栏与菜单底色改为白 */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-width: 1100px) and (orientation: portrait) and (pointer: coarse), (max-width: 932px) and (max-height: 520px) and (pointer: coarse) {
   .works-section { padding-top: 0 !important; }
   .work-series { border-top: 0 !important; margin-top: 0 !important; padding-top: 0 !important; }
   .series-heading { margin-top: 88px !important; }
@@ -72,7 +72,7 @@
 /* 手机端单张浏览（参考 Mitch Epstein 手机版）：一页只放一张照片，点左半边上一张、右半边下一张；
    上方留白，照片居中，下面是编号、页码、系列名（加粗）和说明 */
 .viewer-note { display: none; }
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-width: 1100px) and (orientation: portrait) and (pointer: coarse), (max-width: 932px) and (max-height: 520px) and (pointer: coarse) {
   html.is-viewer, html.is-viewer body { height: 100%; overflow: hidden; background: #fff; }
   html.is-viewer .photo-first-opening,
   html.is-viewer .works-section,
@@ -109,13 +109,13 @@
   html.is-viewer .viewer-note-title { font-size: 13px; font-weight: 700; text-transform: uppercase; line-height: 1.4; }
   html.is-viewer .viewer-note-text { margin-top: 12px !important; font-size: 15px; line-height: 1.6; color: #333 !important; }
 }
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-width: 1100px) and (orientation: portrait) and (pointer: coarse), (max-width: 932px) and (max-height: 520px) and (pointer: coarse) {
   /* 文字只在每个系列首张出现；其他张保留同样高度的空位，照片位置不跳 */
   html.is-viewer .viewer-note { min-height: 82px; }
 }
 
 /* 第五版：顶栏去掉站名，左边换成 Instagram、邮箱图标（照片撑满试过，用户选回左右留边） */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-width: 1100px) and (orientation: portrait) and (pointer: coarse), (max-width: 932px) and (max-height: 520px) and (pointer: coarse) {
 
   html.is-viewer .site-sidebar .brand { display: none !important; }
   html.is-viewer .site-sidebar > .viewer-links {
@@ -129,27 +129,27 @@
   html.is-viewer .site-sidebar > .viewer-links a { display: inline-flex; padding: 8px; color: #1f1f1f; }
   html.is-viewer .site-sidebar > .viewer-links svg { width: 20px; height: 20px; }
 }
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-width: 1100px) and (orientation: portrait) and (pointer: coarse), (max-width: 932px) and (max-height: 520px) and (pointer: coarse) {
   /* 开场文字（原 About）分段显示 */
   html.is-viewer .viewer-note-text { white-space: pre-line; }
 }
 
 /* iOS Safari 的悬浮工具栏盖在页面最下面，并在其上方画一条白色渐隐带；
    单张浏览的内容整体停在工具栏上方（底部留 安全区 + 64px），照片和文字都不会被盖住 */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-width: 1100px) and (orientation: portrait) and (pointer: coarse), (max-width: 932px) and (max-height: 520px) and (pointer: coarse) {
   html.is-viewer { --viewer-bottom-space: calc(env(safe-area-inset-bottom) + 64px); }
   html.is-viewer .viewer { padding-bottom: var(--viewer-bottom-space); }
   html.is-viewer .viewer-image { max-height: calc(100svh - 68px - var(--viewer-bottom-space) - 150px); }
   html.is-viewer .menu-toolbar-blend { display: none !important; }
 }
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-width: 1100px) and (orientation: portrait) and (pointer: coarse), (max-width: 932px) and (max-height: 520px) and (pointer: coarse) {
   /* 浏览区固定为整块屏幕（之前从顶栏下方 68px 起算又占满 100svh，底部 68px 跑出屏幕，居中位置偏低） */
   html.is-viewer .viewer { position: fixed; z-index: 1; inset: 0; height: auto; }
 }
 
 /* 三段式：顶栏在上，照片（含编号行）在中间，开场文字固定在底部、工具栏上方。
    文字不再占照片组的高度，首屏照片和其他张停在同一位置 */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-width: 1100px) and (orientation: portrait) and (pointer: coarse), (max-width: 932px) and (max-height: 520px) and (pointer: coarse) {
   html.is-viewer .viewer-note {
     position: fixed;
     right: 20px;
@@ -160,7 +160,7 @@
   }
   html.is-viewer .viewer:not(.has-note) .viewer-note { display: none; }
 }
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-width: 1100px) and (orientation: portrait) and (pointer: coarse), (max-width: 932px) and (max-height: 520px) and (pointer: coarse) {
   html.is-viewer .viewer-note { bottom: calc(var(--viewer-bottom-space) + 12px); }
 }
 /* 矮屏（如 iPhone SE）文字稍小，和照片编号行之间留出空隙 */
@@ -169,12 +169,12 @@
 }
 
 /* 照片整体略往上移：底部多留 8svh，照片在剩余空间里居中，等于上移约 4svh（390 宽约 34px）；首屏文字位置不变 */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-width: 1100px) and (orientation: portrait) and (pointer: coarse), (max-width: 932px) and (max-height: 520px) and (pointer: coarse) {
   html.is-viewer .viewer { padding-bottom: calc(var(--viewer-bottom-space) + 8svh); }
 }
 
 /* If the opening note meets the caption, make the note part of the scrollable page. */
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-width: 1100px) and (orientation: portrait) and (pointer: coarse), (max-width: 932px) and (max-height: 520px) and (pointer: coarse) {
   html.is-viewer .viewer.is-opening-note-flow {
     display: block;
     overflow-y: auto;
@@ -187,4 +187,23 @@
     position: static;
     margin-top: 20px;
   }
+}
+
+/* 电脑浏览器放大（200%/300%）或又窄又矮的鼠标窗口：走手机版式，但没有 Safari 悬浮工具栏，
+   不预留底部 64px 和 About 的 150px；照片按剩余高度放大，About 跟在照片下面、可滚动 */
+@media (max-width: 768px) and (max-height: 560px) and (pointer: fine) {
+  html.is-viewer { --viewer-bottom-space: 16px; }
+  html.is-viewer .viewer { justify-content: flex-start; overflow-y: auto; padding-bottom: 16px; }
+  html.is-viewer .viewer-image { max-height: calc(100svh - 68px - 16px - 34px); }
+  html.is-viewer .viewer-note { position: static; margin-top: 20px; }
+}
+
+/* 手机横屏（宽 ≤932、高 ≤520、手指）：整套走手机版式；横屏时 Safari 工具栏在上方，
+   不预留底部 64px 和 About 的 150px；照片按剩余高度显示，About 跟在照片下面、可滚动。左右避开刘海 */
+@media (max-width: 932px) and (max-height: 520px) and (pointer: coarse) {
+  html.is-viewer { --viewer-bottom-space: calc(env(safe-area-inset-bottom) + 12px); }
+  html.is-viewer .site-sidebar { padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); }
+  html.is-viewer .viewer { justify-content: flex-start; overflow-y: auto; padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); padding-bottom: var(--viewer-bottom-space); }
+  html.is-viewer .viewer-image { max-height: calc(100svh - 68px - var(--viewer-bottom-space) - 34px); }
+  html.is-viewer .viewer-note { position: static; margin-top: 20px; }
 }

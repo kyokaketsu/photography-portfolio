@@ -20,7 +20,7 @@ html.is-viewer .menu-panel .nav-sub,
 html.is-viewer .viewer-caption,
 html.is-viewer .viewer-note-title { text-transform: none !important; }
 
-@media (min-width: 769px) {
+@media (min-width: 1101px), (min-width: 933px) and (orientation: landscape), (min-width: 769px) and (orientation: landscape) and (min-height: 521px), (min-width: 769px) and (orientation: landscape) and (pointer: fine), (min-width: 769px) and (pointer: fine), (min-width: 769px) and (pointer: none) {
   /* 站名字顶仍对齐照片顶边（照片位置不动，只挪文字） */
   html.is-viewer .site-sidebar { padding-top: 55px !important; }
   html.is-viewer .brand { font-size: 20px !important; font-weight: 500 !important; line-height: 1 !important; }
@@ -29,7 +29,7 @@ html.is-viewer .viewer-note-title { text-transform: none !important; }
   html.is-viewer .viewer-caption { font-size: 13px !important; line-height: 1.45 !important; }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-width: 1100px) and (orientation: portrait) and (pointer: coarse), (max-width: 932px) and (max-height: 520px) and (pointer: coarse) {
   html.is-viewer .menu-toggle,
   html.is-viewer .menu-toggle span { font-size: 17px !important; }
   html.is-viewer .menu-panel .nav-sub { font-size: 20px !important; line-height: 2 !important; }
@@ -45,7 +45,7 @@ html.is-viewer .viewer-note-title { text-transform: none !important; }
 
 /* 支持 CSS text-box 的现代浏览器直接裁切字形度量顶边，与照片共享 --frame，替代 55px 人工像素补偿 */
 @supports (text-box-trim: trim-start) {
-  @media (min-width: 769px) {
+  @media (min-width: 1101px), (min-width: 933px) and (orientation: landscape), (min-width: 769px) and (orientation: landscape) and (min-height: 521px), (min-width: 769px) and (orientation: landscape) and (pointer: fine), (min-width: 769px) and (pointer: fine), (min-width: 769px) and (pointer: none) {
     html.is-viewer .site-sidebar { padding-top: var(--frame) !important; }
     html.is-viewer .brand {
       display: block;

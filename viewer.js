@@ -37,7 +37,7 @@
   recovery.setAttribute("role", "status");
   viewer.prepend(recovery);
 
-  const mobileRecovery = matchMedia("(max-width: 768px)");
+  const mobileRecovery = matchMedia("(max-width: 768px), (max-width: 1100px) and (orientation: portrait) and (pointer: coarse), (max-width: 932px) and (max-height: 520px) and (pointer: coarse)");
   const layoutRecovery = () => {
     const scrollTop = viewer.scrollTop;
     viewer.classList.remove("is-recovery-reflow");

@@ -14,7 +14,7 @@ const menuPanel = document.querySelector("#primary-navigation");
 const navItems = Array.from(document.querySelectorAll(".menu-panel a[href^='#']"));
 const revealItems = Array.from(document.querySelectorAll(".reveal-item"));
 const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-const mobileMenuQuery = window.matchMedia("(max-width: 768px), (max-width: 932px) and (max-height: 520px) and (pointer: coarse)");
+const mobileMenuQuery = window.matchMedia("(max-width: 768px), (max-width: 1100px) and (orientation: portrait) and (pointer: coarse), (max-width: 932px) and (max-height: 520px) and (pointer: coarse)");
 
 let activePhotoIndex = -1;
 let lastFocusedElement = null;
