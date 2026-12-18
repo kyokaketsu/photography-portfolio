@@ -98,7 +98,6 @@
     const token = ++renderToken;
     const shownIndex = index;
     const shownSeries = current;
-    for (const a of nav.querySelectorAll(".nav-sub")) a.classList.toggle("is-current", a.getAttribute("href") === `#${current}`);
     const next = new Image();
     next.className = "viewer-image";
     next.decoding = "async";
@@ -125,11 +124,29 @@
         (!mobileRecovery.matches || (lastAspect > 0 && nextAspect > 0 && Math.abs(lastAspect - nextAspect) < 0.08));
 
       const commit = () => {
+        if (token !== renderToken) return;
         if (viewer.classList.contains("is-opening-note-flow")) viewer.scrollTop = 0;
         image.replaceWith(next);
         image = next;
         titleEl.textContent = item.title;
         countEl.textContent = `${shownIndex + 1} / ${list.length}`;
+        for (const link of nav.querySelectorAll(".nav-sub")) {
+          const active = link.getAttribute("href") === "#" + shownSeries;
+          link.classList.toggle("is-current", active);
+          if (active) link.setAttribute("aria-current", "location");
+          else link.removeAttribute("aria-current");
+          if (active) {
+            let progress = link.querySelector(".series-progress");
+            if (!progress) {
+              progress = document.createElement("span");
+              progress.className = "series-progress";
+              link.append(progress);
+            }
+            progress.textContent = countEl.textContent;
+          } else {
+            link.querySelector(".series-progress")?.remove();
+          }
+        }
         // 开场文字只在 Field / Color 第 1 张出现（手机端显示，桌面端隐藏）
         const isOpening = shownSeries === "field-color" && shownIndex === 0;
         noteTitle.textContent = isOpening ? openingText.title : "";

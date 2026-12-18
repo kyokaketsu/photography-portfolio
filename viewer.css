@@ -203,3 +203,16 @@ html.is-viewer .viewer-recovery {
     margin: 20px 0 0;
   }
 }
+
+/* Menu open only. Allow the count to move together to the next line. */
+.series-progress { display: none; }
+html.is-viewer .site-sidebar.is-open .nav-sub.is-current .series-progress {
+  display: inline-block;
+  margin-inline-start: 1em;
+  font-size: .75em;
+  font-weight: 400;
+  line-height: 1.15;
+  white-space: nowrap;
+  color: #555b5f;
+  pointer-events: none;
+}

@@ -656,6 +656,8 @@ document.addEventListener("keydown", (event) => {
 });
 
 function updateSectionNavigation() {
+  // 单张浏览时，当前栏目由实际显示的照片决定。
+  if (document.documentElement.classList.contains("is-viewer")) return;
   const candidates = navItems.filter((link) => link.getAttribute("href") !== "#top");
   let current = candidates[0];
   const line = Math.max(90, window.innerHeight * .25);
