@@ -222,7 +222,8 @@
     if (!series[id]) return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    openSeries(id);
+    // 再点正在看的系列只收起手机菜单，照片、页码、网址都不动；站名仍回首页
+    if (!(id === current && !a.classList.contains("brand"))) openSeries(id);
     a.blur(); // 之后按方向键时不显示目录上的焦点框
     // 手机菜单开着时，选完系列顺手关上
     if (document.querySelector(".site-sidebar")?.classList.contains("is-open")) document.querySelector(".menu-toggle")?.click();

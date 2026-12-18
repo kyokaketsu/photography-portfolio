@@ -31,7 +31,8 @@
     <link rel="stylesheet" href="viewer.css?v=land-20261215" />
     <link rel="stylesheet" href="mobile.css?v=land-20261215" />
     <link rel="preload" href="fonts/EBGaramond-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" as="image" imagesrcset="images/responsive/new-work/field-color-05-640.webp 640w, images/responsive/new-work/field-color-05-960.webp 960w, images/responsive/new-work/field-color-05-1200.webp 1200w, images/responsive/new-work/field-color-05-1440.webp 1440w, images/responsive/new-work/field-color-05-1920.webp 1920w, images/responsive/new-work/field-color-05-2560.webp 2560w, images/responsive/new-work/field-color-05-3200.webp 3200w" imagesizes="100vw" fetchpriority="high" />
+    <script>/* 提前标记单张浏览，旧版长页不排版、不下载它的照片；6 秒内阅读器没搭起来就去掉标记，退回旧页 */(function(){var r=document.documentElement;r.classList.add("is-viewer");setTimeout(function(){if(!document.querySelector(".viewer"))r.classList.remove("is-viewer");},6000);})();</script>
+    <script>/* 只有从首页进入（无井号、#top、#field-color、#field-color/1）才预载 FC–05 */(function(){var h=location.hash;if(h&&!/^#(top|field-color(\/1)?)$/.test(h))return;var l=document.createElement("link");l.rel="preload";l.as="image";l.setAttribute("imagesrcset","images/responsive/new-work/field-color-05-640.webp 640w, images/responsive/new-work/field-color-05-960.webp 960w, images/responsive/new-work/field-color-05-1200.webp 1200w, images/responsive/new-work/field-color-05-1440.webp 1440w, images/responsive/new-work/field-color-05-1920.webp 1920w, images/responsive/new-work/field-color-05-2560.webp 2560w, images/responsive/new-work/field-color-05-3200.webp 3200w");l.setAttribute("imagesizes","100vw");l.setAttribute("fetchpriority","high");document.head.appendChild(l);})();</script>
     <link rel="stylesheet" href="type.css?v=land-20261215" />
     <link rel="stylesheet" href="paper.css?v=land-20261215" />
     <script type="application/ld+json">
@@ -95,7 +96,7 @@
             <p class="opening-title" id="opening-title">Field Notes / Color</p>
             <p>01 · FC–05</p>
           </header>
-          <figure class="work-card photo-first-card" data-category="color"><button class="photo-button" type="button" data-title="FC–05" data-category-label="Field Notes / Color"><img src="images/new-work/field-color-05.jpg" srcset="images/responsive/new-work/field-color-05-640.webp 640w, images/responsive/new-work/field-color-05-960.webp 960w, images/responsive/new-work/field-color-05-1200.webp 1200w, images/responsive/new-work/field-color-05-1440.webp 1440w, images/responsive/new-work/field-color-05-1920.webp 1920w, images/responsive/new-work/field-color-05-2560.webp 2560w, images/responsive/new-work/field-color-05-3200.webp 3200w" sizes="100vw" width="3200" height="2133" alt="A mountain road turning through a steep valley" loading="eager" fetchpriority="high" decoding="async" /></button><figcaption><span>FC–05</span></figcaption></figure>
+          <figure class="work-card photo-first-card" data-category="color"><button class="photo-button" type="button" data-title="FC–05" data-category-label="Field Notes / Color"><img src="images/new-work/field-color-05.jpg" srcset="images/responsive/new-work/field-color-05-640.webp 640w, images/responsive/new-work/field-color-05-960.webp 960w, images/responsive/new-work/field-color-05-1200.webp 1200w, images/responsive/new-work/field-color-05-1440.webp 1440w, images/responsive/new-work/field-color-05-1920.webp 1920w, images/responsive/new-work/field-color-05-2560.webp 2560w, images/responsive/new-work/field-color-05-3200.webp 3200w" sizes="100vw" width="3200" height="2133" alt="A mountain road turning through a steep valley" loading="lazy" decoding="async" /></button><figcaption><span>FC–05</span></figcaption></figure>
         </section>
 
         <section class="works-section" id="works" aria-label="Selected photographs">
@@ -236,6 +237,6 @@
       <button class="lightbox-nav lightbox-next" type="button" aria-label="Next photograph" aria-controls="lightbox-image">→</button>
     </div>
     <script src="script.js?v=land-20261215"></script>
-    <script src="viewer.js?v=land-20261215"></script>
+    <script src="viewer.js?v=follow-20261218"></script>
   </body>
 </html>
