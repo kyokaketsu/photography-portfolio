@@ -14,6 +14,7 @@
     height: img.getAttribute("height"),
     alt: img.getAttribute("alt") || "",
     title,
+    linkNumber: Number(img.closest(".photo-button")?.dataset.linkNumber),
     align: img.closest(".photo-button")?.dataset.align || "", // 个别照片可设 data-align="right"（只在电脑上靠右）
   });
   const series = {};
@@ -169,7 +170,9 @@
         updateCursor(lastSide);
         // 预览（网址记第几张）：第 1 张仍是 #color，之后写成 #color/3；只替换、不新增返回记录
         // 首页那张（Field / Color 第 1 张）保持不带井号的网址
-        const hash = shownSeries === "field-color" && !shownIndex ? "" : `#${shownSeries}${shownIndex ? "/" + (shownIndex + 1) : ""}`;
+        // 调序后保留旧分享链接，页码仍按实际观看顺序显示。
+        const linkNumber = item.linkNumber || shownIndex + 1;
+        const hash = shownSeries === "field-color" && !shownIndex ? "" : `#${shownSeries}${linkNumber > 1 ? "/" + linkNumber : ""}`;
         history.replaceState(null, "", hash || location.pathname + location.search);
       };
 
@@ -264,7 +267,8 @@
     if (parts.length > 2 || startNo) {
       const number = parts.length === 2 && /^[0-9]+$/.test(startNo) ? Number(startNo) : NaN;
       if (Number.isSafeInteger(number) && number >= 1 && number <= series[startId].length) {
-        index = number - 1;
+        index = series[startId].findIndex((photo, i) => (photo.linkNumber || i + 1) === number);
+        if (index < 0) index = 0;
       } else {
         const label = nav.querySelector(`a[href="#${startId}"]`)?.textContent.trim();
         recoveryMessage = `Photo link unavailable. Start of ${label || startId}.`;
