@@ -259,22 +259,34 @@
 
   root.classList.add("is-viewer");
   // 打开时读 #系列/第几张；编号不存在就从该系列第 1 张开始
-  const parts = location.hash.slice(1).split("/");
-  const [startId, startNo] = parts;
-  let recoveryMessage = "";
-  if (seriesIds.includes(startId) && series[startId]) {
-    current = startId;
-    if (parts.length > 2 || startNo) {
-      const number = parts.length === 2 && /^[0-9]+$/.test(startNo) ? Number(startNo) : NaN;
-      if (Number.isSafeInteger(number) && number >= 1 && number <= series[startId].length) {
-        index = series[startId].findIndex((photo, i) => (photo.linkNumber || i + 1) === number);
-        if (index < 0) index = 0;
-      } else {
-        const label = nav.querySelector(`a[href="#${startId}"]`)?.textContent.trim();
-        recoveryMessage = `Photo link unavailable. Start of ${label || startId}.`;
+  const readHash = (hash) => {
+    const parts = hash.slice(1).split("/");
+    const [startId, startNo] = parts;
+    let recoveryMessage = "";
+    if (seriesIds.includes(startId) && series[startId]) {
+      current = startId;
+      index = 0;
+      if (parts.length > 2 || startNo) {
+        const number = parts.length === 2 && /^[0-9]+$/.test(startNo) ? Number(startNo) : NaN;
+        if (Number.isSafeInteger(number) && number >= 1 && number <= series[startId].length) {
+          index = series[startId].findIndex((photo, i) => (photo.linkNumber || i + 1) === number);
+          if (index < 0) index = 0;
+        } else {
+          const label = nav.querySelector(`a[href="#${startId}"]`)?.firstChild.textContent.trim(); // 只取系列名，不带后面的页码
+          recoveryMessage = `Photo link unavailable. Start of ${label || startId}.`;
+        }
       }
     }
-  }
+    return recoveryMessage;
+  };
+  const recoveryMessage = readHash(location.hash);
+  // 同一标签页里换成另一条照片链接（或按返回键回到上一条）时，跟着换照片
+  window.addEventListener("hashchange", (e) => {
+    if (!root.classList.contains("is-viewer")) return;
+    const hash = new URL(e.newURL).hash;
+    if (!hash || hash === "#top") { current = "field-color"; index = 0; render(); return; }
+    if (seriesIds.includes(hash.slice(1).split("/")[0])) render(readHash(hash));
+  });
   let layoutFrame = 0;
   const scheduleNoticeLayout = () => {
     cancelAnimationFrame(layoutFrame);
@@ -285,7 +297,7 @@
     const noticeObserver = new ResizeObserver(scheduleNoticeLayout);
     noticeObserver.observe(note);
     noticeObserver.observe(caption);
-    if (recoveryMessage) noticeObserver.observe(recovery);
+    noticeObserver.observe(recovery);
   }
   render(recoveryMessage);
 })();
