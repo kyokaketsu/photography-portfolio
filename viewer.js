@@ -130,6 +130,8 @@
         image.replaceWith(next);
         image = next;
         titleEl.textContent = item.title;
+        shownToken = token;
+        shownAt = performance.now();
         countEl.textContent = `${shownIndex + 1} / ${list.length}`;
         for (const link of nav.querySelectorAll(".nav-sub")) {
           const active = link.getAttribute("href") === "#" + shownSeries;
@@ -194,6 +196,10 @@
     preload(list[index + 2]);
     preload(list[index - 1]);
   };
+  // 按住方向键时浏览器每秒发约 30 次：等这张真的出现并停留 0.4 秒，才翻下一张
+  let shownToken = 0;
+  let shownAt = 0;
+  const holdTooSoon = (e) => e.repeat && (shownToken !== renderToken || performance.now() - shownAt < 400);
   const go = (step) => {
     const list = series[current] || [];
     const next = index + step;
@@ -253,8 +259,8 @@
     if (!root.classList.contains("is-viewer")) return;
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "")) return;
-    if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
-    if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
+    if (e.key === "ArrowRight") { e.preventDefault(); if (!holdTooSoon(e)) go(1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); if (!holdTooSoon(e)) go(-1); }
   });
 
   root.classList.add("is-viewer");
