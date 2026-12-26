@@ -108,6 +108,7 @@
     next.width = item.width;
     next.height = item.height;
     next.alt = item.alt;
+    next.draggable = false; // 按下时手稍微移动也算点击，不变成拖走图片
     const decoded = next.decode ? next.decode().catch(() => {}) : new Promise((done) => { next.onload = next.onerror = done; });
     // 网络太慢时最多等 2.5 秒，之后照常换上（浏览器边下边显示）
     Promise.race([decoded, new Promise((done) => setTimeout(done, 2500))]).then(() => {
@@ -254,6 +255,18 @@
     // 手机菜单开着时，选完系列顺手关上
     if (document.querySelector(".site-sidebar")?.classList.contains("is-open")) document.querySelector(".menu-toggle")?.click();
   }, true);
+
+  // 准备换系列时先备好那个系列的第 1 张：鼠标移到或 Tab 到系列名备这一张，手机打开菜单时备其余三张
+  const warm = (id) => { if (id !== current && series[id]) preload(series[id][0]); };
+  const warmLink = (e) => {
+    const href = e.target.closest?.(".nav-sub")?.getAttribute("href");
+    if (href) warm(href.slice(1));
+  };
+  nav.addEventListener("mouseover", warmLink);
+  nav.addEventListener("focusin", warmLink);
+  document.querySelector(".menu-toggle")?.addEventListener("click", () => {
+    if (mobileRecovery.matches) seriesIds.forEach(warm);
+  });
 
   document.addEventListener("keydown", (e) => {
     if (!root.classList.contains("is-viewer")) return;
