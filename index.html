@@ -34,7 +34,7 @@
     <script>/* 提前标记单张浏览，旧版长页不排版、不下载它的照片；6 秒内阅读器没搭起来就去掉标记，退回旧页 */(function(){var r=document.documentElement;r.classList.add("is-viewer");setTimeout(function(){if(!document.querySelector(".viewer"))r.classList.remove("is-viewer");},6000);})();</script>
     <script>/* 只有从首页进入（无井号、#top、#field-color、#field-color/1）才预载 FC–05 */(function(){var h=location.hash;if(h&&!/^#(top|field-color(\/1)?)$/.test(h))return;var l=document.createElement("link");l.rel="preload";l.as="image";l.setAttribute("imagesrcset","images/responsive/new-work/field-color-05-640.webp 640w, images/responsive/new-work/field-color-05-960.webp 960w, images/responsive/new-work/field-color-05-1200.webp 1200w, images/responsive/new-work/field-color-05-1440.webp 1440w, images/responsive/new-work/field-color-05-1920.webp 1920w, images/responsive/new-work/field-color-05-2560.webp 2560w, images/responsive/new-work/field-color-05-3200.webp 3200w");l.setAttribute("imagesizes","100vw");l.setAttribute("fetchpriority","high");document.head.appendChild(l);})();</script>
     <link rel="stylesheet" href="type.css?v=land-20261215" />
-    <link rel="stylesheet" href="paper.css?v=land-20261215" />
+    <link rel="stylesheet" href="paper.css?v=caption-20261227" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",

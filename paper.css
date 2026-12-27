@@ -6,3 +6,6 @@ html, body, html.is-viewer, html.is-viewer body { background: #e7ebee !important
   .menu-backdrop { background: rgba(231, 235, 238, .97) !important; }
   .menu-toolbar-blend { background: linear-gradient(to bottom, rgba(231, 235, 238, 0) 0%, #e7ebee 38%, #e7ebee 100%) !important; }
 }
+
+/* 照片下方的编号：用目录页码已有的深灰，手机户外也看得清 */
+html.is-viewer .viewer-caption { color: #555b5f; }
