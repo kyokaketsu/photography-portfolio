@@ -120,7 +120,7 @@
   html.is-viewer .site-sidebar .brand { display: none !important; }
   html.is-viewer .site-sidebar > .viewer-links {
     position: relative;
-    z-index: 2;
+    z-index: 31;
     display: flex;
     gap: 6px;
     margin: 0 auto 0 -8px;
