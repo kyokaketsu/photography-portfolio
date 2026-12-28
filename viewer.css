@@ -216,3 +216,6 @@ html.is-viewer .site-sidebar.is-open .nav-sub.is-current .series-progress {
   color: #555b5f;
   pointer-events: none;
 }
+
+/* 照片上横向滑动留给翻页（不触发浏览器后退），上下滚动和双指放大照旧 */
+html.is-viewer .viewer-stage { touch-action: pan-y pinch-zoom; }

@@ -216,10 +216,11 @@
     render();
   };
 
-  // 左半边上一张，右半边下一张
+  // 照片左半边（和更左）上一张，右半边（和更右）下一张：按照片自己的中线分，手机横屏、竖幅照片也一样
   let lastSide = "next";
   const sideOf = (event) => {
-    const r = stage.getBoundingClientRect();
+    const photo = image.getBoundingClientRect();
+    const r = photo.width ? photo : stage.getBoundingClientRect();
     return event.clientX - r.left < r.width / 2 ? "prev" : "next";
   };
   const updateCursor = (side) => {
@@ -230,7 +231,40 @@
     stage.classList.toggle("is-end", atEnd);
   };
   stage.addEventListener("mousemove", (e) => { lastSide = sideOf(e); updateCursor(lastSide); });
-  stage.addEventListener("click", (e) => go(sideOf(e) === "prev" ? -1 : 1));
+  // 手指左右滑：左滑下一张、右滑上一张，松手才翻；双指、放大时、斜着滑、滑得太短都不算
+  let swipeFrom = null;
+  let swipedAt = -1000;
+  // 听在 document 上：翻页过渡（约 140ms）期间触摸会落到 <html>，按位置算，连着滑不丢
+  const onStage = (e, t) => {
+    if (e.target !== root) return stage.contains(e.target);
+    const r = stage.getBoundingClientRect();
+    return t.clientX >= r.left && t.clientX <= r.right && t.clientY >= r.top && t.clientY <= r.bottom;
+  };
+  document.addEventListener("touchstart", (e) => {
+    swipedAt = -1000; // 新的一次触摸：滑完马上点也算数
+    const t = e.touches[0];
+    swipeFrom = e.touches.length === 1 && onStage(e, t) && (window.visualViewport?.scale || 1) <= 1.05 ? { x: t.clientX, y: t.clientY } : null;
+  }, { passive: true });
+  document.addEventListener("touchcancel", () => { swipeFrom = null; }, { passive: true });
+  document.addEventListener("touchend", (e) => {
+    if (!swipeFrom || !root.classList.contains("is-viewer")) return;
+    const dx = e.changedTouches[0].clientX - swipeFrom.x;
+    const dy = e.changedTouches[0].clientY - swipeFrom.y;
+    swipeFrom = null;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    swipedAt = performance.now();
+    go(dx < 0 ? 1 : -1);
+  }, { passive: true });
+  // 鼠标点照片不留下焦点，之后按键盘时照片外不会冒出方框；用 Tab 走到照片时方框仍在
+  stage.addEventListener("mousedown", (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    document.activeElement?.blur?.();
+  });
+  stage.addEventListener("click", (e) => {
+    if (performance.now() - swipedAt < 400) return; // 滑动后浏览器补发的点击不算
+    go(sideOf(e) === "prev" ? -1 : 1);
+  });
   // 翻页过渡（约 140ms）期间浏览器把点击交给 <html>，按位置补回，连点不丢
   document.addEventListener("click", (e) => {
     if (e.target !== root || !root.classList.contains("is-viewer")) return;
@@ -244,6 +278,8 @@
     if (!root.classList.contains("is-viewer")) return;
     const a = e.target.closest(".menu-panel a, .brand");
     if (!a) return;
+    // 按着 Ctrl / ⌘ / Shift 点＝想开新标签或新窗口：挡住 script.js 的旧处理，交给浏览器
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) { e.stopImmediatePropagation(); return; }
     const href = a.getAttribute("href") || "";
     const id = href === "#top" ? "field-color" : href.slice(1);
     if (!series[id]) return;
