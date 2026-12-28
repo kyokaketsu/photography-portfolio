@@ -278,8 +278,10 @@
 
   root.classList.add("is-viewer");
   // 打开时读 #系列/第几张；编号不存在就从该系列第 1 张开始
+  // 聊天软件常把紧跟在链接后面的标点一起算进网址（#color/3。）：只取前面有效的部分
+  const cleanHash = (hash) => hash.slice(1).replace(/%2f/gi, "/").toLowerCase().replace(/[^a-z0-9/-].*$/s, "").replace(/[/-]+$/, "");
   const readHash = (hash) => {
-    const parts = hash.slice(1).split("/");
+    const parts = cleanHash(hash).split("/");
     const [startId, startNo] = parts;
     let recoveryMessage = "";
     if (seriesIds.includes(startId) && series[startId]) {
@@ -304,7 +306,7 @@
     if (!root.classList.contains("is-viewer")) return;
     const hash = new URL(e.newURL).hash;
     if (!hash || hash === "#top") { current = "field-color"; index = 0; render(); return; }
-    if (seriesIds.includes(hash.slice(1).split("/")[0])) render(readHash(hash));
+    if (seriesIds.includes(cleanHash(hash).split("/")[0])) render(readHash(hash));
   });
   let layoutFrame = 0;
   const scheduleNoticeLayout = () => {
